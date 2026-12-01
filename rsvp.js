@@ -27,7 +27,7 @@ const DEADLINE = Date.parse('2026-12-02T21:00:00+08:00'); // Wednesday 9:00 PM, 
 function lateNote() {
   if (Date.now() <= DEADLINE) return;
   const d = document.querySelector('.deadline');
-  if (d) d.innerHTML = 'The RSVP period ended on <b>Wednesday, December 2, 2026 at 9:00 PM</b>, but you may still register.';
+  if (d) d.innerHTML = 'Registration / reservation ended on <b>Wednesday, December 2, 2026 at 9:00 PM</b>, but you may still register.';
 }
 
 // guests without a picture are reminded to send it, and may continue
