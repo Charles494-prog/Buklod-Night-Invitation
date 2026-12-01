@@ -1,8 +1,26 @@
-// RSVP form: optional wedding photo goes straight from the phone to Vercel Blob (so a full 5 MB works),
-// then the names (+ photo link) are saved through /api/rsvp.
-import { upload } from 'https://esm.sh/@vercel/blob@0.27.3/client';
+// RSVP form: the wedding photo is shrunk in the browser (long side 2000px, JPEG) and sent with the names
+// to /api/rsvp, which keeps it in the database. No separate file storage to set up.
+const MAX = 10 * 1024 * 1024; // largest original file a guest may pick
+const SEND_MAX = 3.2 * 1024 * 1024; // what we actually send (Vercel bodies are capped at 4.5 MB)
 
-const MAX = 10 * 1024 * 1024; // keep in sync with api/upload.js
+async function shrink(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { bmp = null; }
+  if (!bmp) { // browser cannot decode it (e.g. HEIC outside Safari): send as-is if small enough
+    if (file.size > SEND_MAX) throw new Error('PHOTO_FORMAT');
+    return { type: file.type || 'image/heic', data: await toB64(file) };
+  }
+  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+  for (const q of [0.88, 0.8, 0.7, 0.6, 0.5]) {
+    const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', q));
+    if (b && b.size <= SEND_MAX) return { type: 'image/jpeg', data: await toB64(b) };
+  }
+  throw new Error('PHOTO_FORMAT');
+}
+const toB64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
 const DEADLINE = Date.parse('2026-12-02T21:00:00+08:00'); // Wednesday 9:00 PM, Manila: a reminder only, RSVPs stay open
 
 // after the reminder date the note changes, but guests can still register
@@ -35,10 +53,11 @@ lateNote();
 // show a clear preview once a picture is chosen
 let previewUrl = null;
 function showPicked() {
-  const f = form.photo.files[0], box = document.getElementById('picked'), img = document.getElementById('pickedImg');
+  const f = form.photo.files[0], box = document.getElementById('picked'), img = document.getElementById('pickedImg'), drop = document.getElementById('drop'), rm = document.getElementById('pickedRemove');
   if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
   err.textContent = f && f.size > MAX ? TOO_BIG : '';
-  if (!f || f.size > MAX) { box.hidden = true; if (f) form.photo.value = ''; return; }
+  if (!f || f.size > MAX) { box.hidden = true; drop.classList.remove('has'); rm.hidden = true; if (f) form.photo.value = ''; return; }
+  drop.classList.add('has'); rm.hidden = false;
   previewUrl = URL.createObjectURL(f);
   img.classList.remove('noimg');
   img.onerror = () => img.classList.add('noimg'); // e.g. HEIC cannot be previewed in most browsers
@@ -62,21 +81,17 @@ form.addEventListener('submit', async (e) => {
   err.textContent = '';
   btn.disabled = true;
   try {
-    let photoUrl = null;
-    if (file) {
-      btn.textContent = 'Uploading picture…';
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
-      const blob = await upload(`wedding-photos/photo.${ext}`, file, { access: 'public', handleUploadUrl: '/api/upload' });
-      photoUrl = blob.url;
-    }
-    btn.textContent = 'Sending…';
+    let photo = null;
+    if (file) { btn.textContent = 'Preparing picture…'; photo = await shrink(file); }
+    btn.textContent = photo ? 'Sending picture…' : 'Sending…';
     const res = await fetch('/api/rsvp', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ husband, wife, photoUrl, consent: true }),
+      body: JSON.stringify({ husband, wife, photo, consent: true }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
     form.hidden = true;
+    document.getElementById('sentNote').hidden = false;
     document.getElementById('rsvpDoneText').textContent = data.already
       ? `Mr. ${husband} & Mrs. ${wife}, you are already on our list. We look forward to celebrating with you.`
       : `Mr. ${husband} & Mrs. ${wife}, your RSVP is received. We look forward to celebrating with you.`;
@@ -84,15 +99,15 @@ form.addEventListener('submit', async (e) => {
       document.getElementById('ticketNo').textContent = '#' + String(data.id).padStart(4, '0');
       document.getElementById('ticket').hidden = false;
     }
-    document.getElementById('rsvpDone').hidden = false;
-    document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('thanksPhoto').hidden = !data.photo;
+    document.getElementById('rsvpDone').showModal();
   } catch (e2) {
     err.textContent = /too large|size/i.test(e2.message) ? TOO_BIG
-      : /client token|blob/i.test(e2.message)
-        ? 'We could not upload your picture right now. Tap "Remove picture" to send your RSVP without it, then send the picture to the person who shared this link or any CFO officer.'
+      : e2.message === 'PHOTO_FORMAT'
+        ? 'This picture could not be read on your phone. Please choose a JPG or PNG, or tap "Remove picture" and send it to the person who shared this link or any CFO officer.'
         : (e2.message || 'Something went wrong. Please try again.');
   } finally {
-    btn.disabled = false; btn.textContent = 'Send RSVP';
+    btn.disabled = false; btn.textContent = 'Yes, I’m going';
   }
 });
 
@@ -113,3 +128,8 @@ function tick() {
 }
 tick();
 setInterval(tick, 1000);
+
+const thanks = document.getElementById('rsvpDone');
+document.getElementById('thanksClose').addEventListener('click', () => thanks.close());
+thanks.addEventListener('close', () => { document.querySelector('.card h2').scrollIntoView({ block: 'start' }); });
+document.getElementById('showTicket').addEventListener('click', () => thanks.showModal());

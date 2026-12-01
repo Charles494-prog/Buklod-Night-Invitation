@@ -24,11 +24,9 @@
 
 <main>
   <header>
-    <p class="one" id="weAreOne" aria-label="we are one"><span>we</span><span class="heart"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 16.6 1.5 12.6 1.5 7.4A5.4 5.4 0 0 1 12 4.6a5.4 5.4 0 0 1 10.5 2.8c0 5.2-4.5 9.2-10.5 13.6z"/></svg><b>are</b></span><span>one</span></p>
+    <p class="one" id="weAreOne" aria-label="we are one"><span>we</span><span class="heart"><svg viewBox="0 0 24 22" aria-hidden="true"><defs><radialGradient id="wh" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".55" stop-color="#c8202e"/><stop offset="1" stop-color="#6e0a16"/></radialGradient><linearGradient id="whs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".5" stop-color="#c99a3e"/><stop offset="1" stop-color="#f2d68c"/></linearGradient></defs><path d="M12 21C6 16.6 1.5 12.6 1.5 7.4A5.4 5.4 0 0 1 12 4.6a5.4 5.4 0 0 1 10.5 2.8c0 5.2-4.5 9.2-10.5 13.6z" fill="url(#wh)" stroke="url(#whs)" stroke-width=".9"/><path d="M5.2 6.2a3.6 3.6 0 0 1 4.4-1.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/></svg><b>are</b></span><span>one</span></p>
     <h1>Buklod Night</h1>
-    <svg class="rings" viewBox="0 0 150 90" role="img" aria-label="Two interlocking gold rings">
-      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b8903a"/><stop offset=".5" stop-color="#f2dc9a"/><stop offset="1" stop-color="#b8903a"/></linearGradient></defs>
-      <circle cx="55" cy="45" r="30"/><circle cx="95" cy="45" r="30"/></svg>
+    <svg class="rings rh" viewBox="0 0 130 104" role="img" aria-label="Two gold wedding rings forming a heart"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".3" stop-color="#e8c264"/><stop offset=".6" stop-color="#a87a26"/><stop offset=".85" stop-color="#f5d97e"/><stop offset="1" stop-color="#8a5e18"/></linearGradient><clipPath id="rc"><rect x="62" y="0" width="70" height="52"/></clipPath><radialGradient id="rsp"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke-linecap="round"><g id="r1"><ellipse cx="47" cy="50" rx="33" ry="24" transform="rotate(42 47 50)" stroke="#5a3a0c" stroke-width="11"/><ellipse cx="47" cy="50" rx="33" ry="24" transform="rotate(42 47 50)" stroke="url(#rg)" stroke-width="8.5"/><ellipse cx="47" cy="50" rx="33" ry="24" transform="rotate(42 47 50)" stroke="#fff6d6" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="40 200" stroke-dashoffset="-120"/></g><ellipse cx="83" cy="50" rx="33" ry="24" transform="rotate(-42 83 50)" stroke="#5a3a0c" stroke-width="11"/><ellipse cx="83" cy="50" rx="33" ry="24" transform="rotate(-42 83 50)" stroke="url(#rg)" stroke-width="8.5"/><ellipse cx="83" cy="50" rx="33" ry="24" transform="rotate(-42 83 50)" stroke="#fff6d6" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="40 200" stroke-dashoffset="-20"/><use href="#r1" clip-path="url(#rc)"/></g><g transform="translate(30 22)"><circle r="7" fill="url(#rsp)"/><path d="M0-11L1.4-1.4 11 0 1.4 1.4 0 11-1.4 1.4-11 0-1.4-1.4z" fill="#fff"/></g><g transform="translate(96 86) scale(.6)"><circle r="7" fill="url(#rsp)"/><path d="M0-11L1.4-1.4 11 0 1.4 1.4 0 11-1.4 1.4-11 0-1.4-1.4z" fill="#fff"/></g></svg>
     <p class="when">Friday, December 4, 2026 <span>·</span> 7:00 PM <span>·</span> Garden Mirror</p>
     <section class="countdown" id="countdown" aria-label="RSVP deadline">
       <p class="cd-label" id="cd-label">RSVP ends in</p>
@@ -50,31 +48,34 @@
         <input name="husband" autocomplete="off" required maxlength="80" placeholder="e.g. Juan Dela Cruz"></label>
       <label><span>Wife&rsquo;s name <i>(Mrs.)</i></span>
         <input name="wife" autocomplete="off" required maxlength="80" placeholder="e.g. Maria Dela Cruz"></label>
-      <label><span>Your wedding picture <i>(required, up to 10 MB)</i></span>
-        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
-      <div class="picked" id="picked" hidden>
-        <img id="pickedImg" alt="Your selected wedding picture">
-        <div>
-          <p class="picked-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>Picture added</p>
-          <p class="picked-name" id="pickedName"></p>
-          <button type="button" class="linkbtn" id="pickedRemove">Remove picture</button>
-        </div>
+      <div class="photo-field">
+        <span class="flabel">Your wedding picture <i>(required, up to 10 MB)</i></span>
+        <label class="drop" id="drop">
+          <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+          <span class="drop-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>
+            <b>Tap to choose your wedding picture</b>
+            <small>JPG, PNG, WEBP or HEIC</small>
+          </span>
+          <span class="drop-full" id="picked" hidden>
+            <img id="pickedImg" alt="Your selected wedding picture">
+            <span class="drop-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span>
+            <span class="drop-info">
+              <b class="picked-ok">Picture ready</b>
+              <span class="picked-name" id="pickedName"></span>
+              <span class="picked-hint">It will be sent with your RSVP. Tap to change.</span>
+            </span>
+          </span>
+        </label>
+        <button type="button" class="linkbtn" id="pickedRemove" hidden>Remove picture</button>
       </div>
       <p class="note">If your picture is larger than 10 MB, please send it directly to the person who shared this link with you, or to any CFO officer in charge of the event.</p>
       <label class="consent"><input type="checkbox" name="consent" required>
         <span>I agree to the <a href="terms.html">terms and privacy notice</a>: our names and wedding picture are used only for Buklod Night (attendance and the event presentation).</span></label>
       <p class="err" id="rsvpErr" role="alert"></p>
-      <button class="btn" type="submit" id="rsvpBtn">Send RSVP</button>
+      <button class="btn" type="submit" id="rsvpBtn">Yes, I&rsquo;m going</button>
     </form>
-    <div class="rsvp-done" id="rsvpDone" hidden>
-      <h3>Thank you!</h3>
-      <p id="rsvpDoneText">We look forward to celebrating with you.</p>
-      <div class="ticket" id="ticket" hidden>
-        <span class="ticket-label">Your RSVP number</span>
-        <strong id="ticketNo"></strong>
-        <span class="ticket-help">Show or tell this number to the staff at the entrance so they can check you in quickly. Take a screenshot to keep it.</span>
-      </div>
-    </div>
+    <div class="sent-note" id="sentNote" hidden><p>Your RSVP has been sent.</p><button type="button" class="linkbtn" id="showTicket">Show my RSVP number again</button></div>
   </section>
 
   <footer><img src="cfo-logo.png" alt="Christian Family Organizations logo" width="64" height="52"></footer>
@@ -87,6 +88,18 @@
     <button type="button" class="btn ghost" id="addPhoto">Add my picture</button>
     <button type="button" class="btn" id="skipPhoto">I agree, continue</button>
   </div>
+</dialog>
+<dialog id="rsvpDone" class="thanks" aria-labelledby="thanksTitle">
+  <svg class="thanks-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 16.6 1.5 12.6 1.5 7.4A5.4 5.4 0 0 1 12 4.6a5.4 5.4 0 0 1 10.5 2.8c0 5.2-4.5 9.2-10.5 13.6z"/></svg>
+  <h3 id="thanksTitle">Thank you!</h3>
+  <p id="rsvpDoneText">We look forward to celebrating with you.</p>
+  <p class="thanks-photo" id="thanksPhoto" hidden>Your wedding picture was received.</p>
+  <div class="ticket" id="ticket" hidden>
+    <span class="ticket-label">Your RSVP number</span>
+    <strong id="ticketNo"></strong>
+    <span class="ticket-help">Show or tell this number to the staff at the entrance so they can check you in quickly. Take a screenshot to keep it.</span>
+  </div>
+  <div class="dlg-btns"><button type="button" class="btn" id="thanksClose">Done</button></div>
 </dialog>
 <script type="module" src="rsvp.js"></script>
 </body>

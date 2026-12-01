@@ -16,11 +16,13 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
 ok((await call('GET')).status === 405, 'GET refused');
 ok((await call('POST', { husband: 'Juan', wife: 'Maria', consent: false })).status === 400, 'no consent refused');
 ok((await call('POST', { husband: 'J', wife: 'Maria' })).status === 400, 'short name refused');
-ok((await call('POST', { husband: 'Juan', wife: 'Maria', photoUrl: 'https://evil.example/x.png' })).status === 400, 'foreign photo link refused');
+ok((await call('POST', { husband: 'Juan', wife: 'Maria', photo: { type: 'text/html', data: 'AAAA' } })).status === 400, 'bad picture refused');
 const first = await call('POST', { husband: ' Juan  Dela Cruz ', wife: 'Maria Dela Cruz' });
 ok(first.status === 201 && first.body.id === 1, 'RSVP saved, number returned');
-const again = await call('POST', { husband: 'juan dela cruz', wife: 'MARIA DELA CRUZ', photoUrl: 'https://abc123.public.blob.vercel-storage.com/wedding-photos/photo-x1.jpg' });
+const again = await call('POST', { husband: 'juan dela cruz', wife: 'MARIA DELA CRUZ', photo: { type: 'image/jpeg', data: Buffer.alloc(500, 7).toString('base64') } });
 ok(again.status === 200 && again.body.already && again.body.id === 1, 'duplicate recognised, same number');
+const pics = (await (await db()).execute('SELECT rsvp_id, length(data) n FROM rsvp_photos')).rows;
+ok(pics.length === 1 && Number(pics[0].n) === 500, 'picture stored in database');
 const rows = (await (await db()).execute('SELECT husband, wife, search, photo_url, consent_at FROM rsvps')).rows;
 ok(rows.length === 1 && rows[0].husband === 'Juan Dela Cruz' && rows[0].photo_url && rows[0].consent_at, 'one tidy row (consent time saved), photo added on repeat');
 ok((await call('POST', { husband: 'Late', wife: 'Couple' }, '7.7.7.7')).status === 201, 'RSVPs are never blocked by the reminder date');
