@@ -1,0 +1,27 @@
+// Local check of /api/rsvp against a throwaway SQLite file (no Turso needed): node scripts/smoke.mjs
+import fs from 'node:fs';
+process.env.TURSO_DATABASE_URL = 'file:smoke-test.db';
+fs.rmSync('smoke-test.db', { force: true });
+const { default: rsvp } = await import('../api/rsvp.js');
+const { db } = await import('../lib/db.js');
+
+function call(method, body, ip = '1.1.1.1') {
+  return new Promise((resolve) => {
+    const res = { statusCode: 0, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(s) { resolve({ status: this.statusCode, body: JSON.parse(s) }); } };
+    rsvp({ method, body: body && { consent: true, ...body }, headers: { 'x-forwarded-for': ip } }, res);
+  });
+}
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
+
+ok((await call('GET')).status === 405, 'GET refused');
+ok((await call('POST', { husband: 'Juan', wife: 'Maria', consent: false })).status === 400, 'no consent refused');
+ok((await call('POST', { husband: 'J', wife: 'Maria' })).status === 400, 'short name refused');
+ok((await call('POST', { husband: 'Juan', wife: 'Maria', photoUrl: 'https://evil.example/x.png' })).status === 400, 'foreign photo link refused');
+ok((await call('POST', { husband: ' Juan  Dela Cruz ', wife: 'Maria Dela Cruz' })).status === 201, 'RSVP saved');
+const again = await call('POST', { husband: 'juan dela cruz', wife: 'MARIA DELA CRUZ', photoUrl: 'https://abc123.public.blob.vercel-storage.com/wedding-photos/photo-x1.jpg' });
+ok(again.status === 200 && again.body.already, 'duplicate recognised');
+const rows = (await (await db()).execute('SELECT husband, wife, search, photo_url, consent_at FROM rsvps')).rows;
+ok(rows.length === 1 && rows[0].husband === 'Juan Dela Cruz' && rows[0].photo_url && rows[0].consent_at, 'one tidy row (consent time saved), photo added on repeat');
+let last; for (let i = 0; i < 12; i++) last = await call('POST', { husband: 'Rate' + i, wife: 'Test' + i }, '9.9.9.9');
+ok(last.status === 429, 'rate limit kicks in');
+fs.rmSync('smoke-test.db', { force: true });

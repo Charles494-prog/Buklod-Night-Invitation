@@ -1,0 +1,55 @@
+// RSVP form: optional wedding photo goes straight from the phone to Vercel Blob (so a full 5 MB works),
+// then the names (+ photo link) are saved through /api/rsvp.
+import { upload } from 'https://esm.sh/@vercel/blob@0.27.3/client';
+
+const MAX = 10 * 1024 * 1024; // keep in sync with api/upload.js
+const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+const form = document.getElementById('rsvp');
+const err = document.getElementById('rsvpErr');
+const btn = document.getElementById('rsvpBtn');
+const TOO_BIG = 'Your picture is larger than 10 MB. Please send it directly to the person who shared this link with you, or to any CFO officer in charge of the event. You can still send your RSVP without a picture.';
+
+const clean = (v) => v.replace(/\s+/g, ' ').trim();
+
+form.photo.addEventListener('change', () => {
+  const f = form.photo.files[0];
+  err.textContent = f && f.size > MAX ? TOO_BIG : '';
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const husband = clean(form.husband.value), wife = clean(form.wife.value);
+  const file = form.photo.files[0];
+  if (husband.length < 2 || wife.length < 2) { err.textContent = 'Please enter both names.'; return; }
+  if (!form.consent.checked) { err.textContent = 'Please agree to the terms and privacy notice.'; return; }
+  if (file && file.size > MAX) { err.textContent = TOO_BIG; return; }
+  if (file && file.type && !TYPES.includes(file.type)) { err.textContent = 'Please choose a photo (JPG, PNG, WEBP or HEIC).'; return; }
+
+  err.textContent = '';
+  btn.disabled = true;
+  try {
+    let photoUrl = null;
+    if (file) {
+      btn.textContent = 'Uploading picture…';
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+      const blob = await upload(`wedding-photos/photo.${ext}`, file, { access: 'public', handleUploadUrl: '/api/upload' });
+      photoUrl = blob.url;
+    }
+    btn.textContent = 'Sending…';
+    const res = await fetch('/api/rsvp', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ husband, wife, photoUrl, consent: true }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+    form.hidden = true;
+    document.getElementById('rsvpDoneText').textContent = data.already
+      ? `Mr. ${husband} & Mrs. ${wife}, you are already on our list. We look forward to celebrating with you.`
+      : `Mr. ${husband} & Mrs. ${wife}, your RSVP is received. We look forward to celebrating with you.`;
+    document.getElementById('rsvpDone').hidden = false;
+  } catch (e2) {
+    err.textContent = /too large|size/i.test(e2.message) ? TOO_BIG : (e2.message || 'Something went wrong. Please try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send RSVP';
+  }
+});
