@@ -102,6 +102,6 @@ dialog.thanks{max-width:28rem;animation:rise .4s ease-out}
 .thanks-heart{width:54px;height:50px;margin:0 auto .3rem;display:block;fill:#c8202e;stroke:var(--gold);stroke-width:.8;filter:drop-shadow(0 2px 10px rgba(200,32,46,.6))}
 dialog.thanks h3{font-size:2.8rem}
 .thanks-photo{color:#8fe09b!important}
-dialog.thanks .ticket{margin:1rem 0}
+dialog.thanks .ticket{margin:1.2rem auto}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .sent-note{text-align:center;color:var(--gold2);font-size:1.15rem}
