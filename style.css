@@ -32,3 +32,9 @@ a{color:var(--gold2)}
 .btn:hover{background:var(--gold2)}.btn:disabled{opacity:.55;cursor:wait}
 .rsvp-done{text-align:center;padding:1rem 0}.rsvp-done h3{font-family:"Great Vibes",cursive;font-weight:400;font-size:3rem;color:var(--gold);margin:0 0 .4rem}
 footer{text-align:center;margin-top:2rem}footer img{width:64px;height:auto}
+
+[hidden]{display:none!important}
+.ticket{margin:1.4rem auto 0;max-width:20rem;padding:1.2rem 1rem;border:1px solid var(--gold);outline:1px solid rgba(216,178,90,.25);outline-offset:5px;display:grid;gap:.3rem}
+.ticket-label{font-size:.95rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.ticket strong{font-size:3rem;line-height:1.1;letter-spacing:.12em;color:var(--gold2);font-variant-numeric:tabular-nums;font-weight:600}
+.ticket-help{font-size:1rem;color:var(--soft);font-style:italic}

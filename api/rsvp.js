@@ -25,10 +25,10 @@ export default async function handler(req, res) {
     const dup = await c.execute({ sql: 'SELECT id, photo_url FROM rsvps WHERE search = ? LIMIT 1', args: [search] });
     if (dup.rows.length) {
       if (photoUrl && !dup.rows[0].photo_url) await c.execute({ sql: 'UPDATE rsvps SET photo_url = ? WHERE id = ?', args: [photoUrl, dup.rows[0].id] });
-      return send(res, 200, { ok: true, already: true });
+      return send(res, 200, { ok: true, already: true, id: Number(dup.rows[0].id) });
     }
-    await c.execute({ sql: "INSERT INTO rsvps (husband, wife, search, photo_url, consent_at) VALUES (?, ?, ?, ?, datetime('now'))", args: [husband, wife, search, photoUrl] });
-    return send(res, 201, { ok: true });
+    const ins = await c.execute({ sql: "INSERT INTO rsvps (husband, wife, search, photo_url, consent_at) VALUES (?, ?, ?, ?, datetime('now'))", args: [husband, wife, search, photoUrl] });
+    return send(res, 201, { ok: true, id: Number(ins.lastInsertRowid) });
   } catch (e) {
     console.error(JSON.stringify({ at: 'api/rsvp', error: e.message }));
     return send(res, e.status || 500, { error: e.status && e.status < 500 ? e.message : 'Could not save your RSVP. Please try again.' });

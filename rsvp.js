@@ -46,7 +46,12 @@ form.addEventListener('submit', async (e) => {
     document.getElementById('rsvpDoneText').textContent = data.already
       ? `Mr. ${husband} & Mrs. ${wife}, you are already on our list. We look forward to celebrating with you.`
       : `Mr. ${husband} & Mrs. ${wife}, your RSVP is received. We look forward to celebrating with you.`;
+    if (data.id) {
+      document.getElementById('ticketNo').textContent = '#' + String(data.id).padStart(4, '0');
+      document.getElementById('ticket').hidden = false;
+    }
     document.getElementById('rsvpDone').hidden = false;
+    document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e2) {
     err.textContent = /too large|size/i.test(e2.message) ? TOO_BIG : (e2.message || 'Something went wrong. Please try again.');
   } finally {
