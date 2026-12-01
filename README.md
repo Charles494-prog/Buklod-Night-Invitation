@@ -1,6 +1,6 @@
-# Buklod Night – Invitation + RSVP
+# Buklod Night – RSVP
 
-The cinematic invitation (Three.js + GSAP) with an RSVP slide. Guests enter the husband's and wife's names, can attach a wedding picture (up to 10 MB), agree to the terms, and send. The staff attendance site (separate repo) reads the same Turso database.
+The RSVP page for Buklod Night (the cinematic invitation is kept separately). Guests enter the husband's and wife's names, can attach a wedding picture (up to 10 MB), agree to the terms, and send. The staff attendance site (separate repo) reads the same Turso database.
 
 ## Deploy on Vercel
 
@@ -11,11 +11,10 @@ The cinematic invitation (Three.js + GSAP) with an RSVP slide. Guests enter the 
 
 ## Files
 
-- `index.html` – the invitation (built page; the 3D code is inlined from `src/cinema.js` by `python3 tools/build.py` so it also opens from disk).
+- `index.html` + `style.css` – the RSVP page.
 - `rsvp.js` – RSVP form; uploads the picture straight to Vercel Blob, then calls `/api/rsvp`.
 - `api/rsvp.js` – validates and saves the RSVP (names, picture link, consent time). `api/upload.js` – grants a one-time Blob upload (images only, 10 MB).
 - `lib/db.js` – Turso client + shared schema. `terms.html` – terms and privacy notice.
-- `tools/make_glyphs.py` – regenerates the 3D lettering from the Great Vibes font.
 - `scripts/smoke.mjs` – local test of the RSVP API against a throwaway SQLite file: `npm run smoke`.
 
 ## Notes
