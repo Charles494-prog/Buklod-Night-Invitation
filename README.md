@@ -20,4 +20,4 @@ The RSVP page for Buklod Night (the cinematic invitation is kept separately). Gu
 ## Notes
 
 - To change the picture limit, edit `MAX` in `rsvp.js` and `maximumSizeInBytes` in `api/upload.js`.
-- Uploaded pictures are public links with a random name (hard to guess, but anyone with the link can open them). Delete the Blob store after the event, as the privacy notice promises.
+- Uploaded pictures are public links with a random name (hard to guess, but anyone with the link can open them). The privacy notice lets couples ask for their data to be removed at any time; delete their row in Turso and their picture in the Blob store when asked.

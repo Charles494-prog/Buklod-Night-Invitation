@@ -1,12 +1,15 @@
 import { db, send, readJson } from '../lib/db.js';
 
 const BLOB_URL = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/wedding-photos\/[\w./-]+$/i;
+const DEADLINE = Date.parse('2026-12-02T21:00:00+08:00'); // Wednesday 9:00 PM, Manila (keep in sync with rsvp.js)
 const hits = new Map(); // best-effort per-instance rate limit (serverless memory is not shared)
 
 const name = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim() : '');
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
+  const now = globalThis.__RSVP_NOW__ ?? Date.now(); // tests can set the clock
+  if (now > DEADLINE) return send(res, 410, { error: 'RSVP is closed.' });
   try {
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'local';
     const now = Date.now(), recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
