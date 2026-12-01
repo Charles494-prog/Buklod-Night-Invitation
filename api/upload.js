@@ -22,6 +22,8 @@ export default async function handler(req, res) {
     });
     return send(res, 200, json);
   } catch (e) {
-    return send(res, 400, { error: e.message || 'Upload refused' });
+    const misconfigured = /BLOB_READ_WRITE_TOKEN|No token found/i.test(e.message || '');
+    console.error(JSON.stringify({ at: 'api/upload', error: e.message, misconfigured }));
+    return send(res, misconfigured ? 500 : 400, { error: misconfigured ? 'Picture upload is not set up on the server.' : (e.message || 'Upload refused') });
   }
 }

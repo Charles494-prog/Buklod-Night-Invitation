@@ -3,11 +3,13 @@
 import { upload } from 'https://esm.sh/@vercel/blob@0.27.3/client';
 
 const MAX = 10 * 1024 * 1024; // keep in sync with api/upload.js
-const DEADLINE = Date.parse('2026-12-02T21:00:00+08:00'); // Wednesday 9:00 PM, Manila (keep in sync with api/rsvp.js)
+const DEADLINE = Date.parse('2026-12-02T21:00:00+08:00'); // Wednesday 9:00 PM, Manila: a reminder only, RSVPs stay open
 
-function closeRsvp() {
-  form.hidden = true;
-  document.getElementById('rsvpClosed').hidden = false;
+// after the reminder date the note changes, but guests can still register
+function lateNote() {
+  if (Date.now() <= DEADLINE) return;
+  const d = document.querySelector('.deadline');
+  if (d) d.innerHTML = 'The RSVP period ended on <b>Wednesday, December 2, 2026 at 9:00 PM</b>, but you may still register.';
 }
 
 // guests without a picture are reminded to send it, and may continue
@@ -28,12 +30,24 @@ const btn = document.getElementById('rsvpBtn');
 const TOO_BIG = 'Your picture is larger than 10 MB. Please send it directly to the person who shared this link with you, or to any CFO officer in charge of the event. You can still send your RSVP without a picture.';
 
 const clean = (v) => v.replace(/\s+/g, ' ').trim();
-if (Date.now() > DEADLINE) closeRsvp();
+lateNote();
 
-form.photo.addEventListener('change', () => {
-  const f = form.photo.files[0];
+// show a clear preview once a picture is chosen
+let previewUrl = null;
+function showPicked() {
+  const f = form.photo.files[0], box = document.getElementById('picked'), img = document.getElementById('pickedImg');
+  if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
   err.textContent = f && f.size > MAX ? TOO_BIG : '';
-});
+  if (!f || f.size > MAX) { box.hidden = true; if (f) form.photo.value = ''; return; }
+  previewUrl = URL.createObjectURL(f);
+  img.classList.remove('noimg');
+  img.onerror = () => img.classList.add('noimg'); // e.g. HEIC cannot be previewed in most browsers
+  img.src = previewUrl;
+  document.getElementById('pickedName').textContent = `${f.name} · ${(f.size / 1048576).toFixed(1)} MB`;
+  box.hidden = false;
+}
+form.photo.addEventListener('change', showPicked);
+document.getElementById('pickedRemove').addEventListener('click', () => { form.photo.value = ''; showPicked(); });
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -43,7 +57,6 @@ form.addEventListener('submit', async (e) => {
   if (!form.consent.checked) { err.textContent = 'Please agree to the terms and privacy notice.'; return; }
   if (file && file.size > MAX) { err.textContent = TOO_BIG; return; }
   if (file && file.type && !TYPES.includes(file.type)) { err.textContent = 'Please choose a photo (JPG, PNG, WEBP or HEIC).'; return; }
-  if (Date.now() > DEADLINE) { closeRsvp(); return; }
   if (!file && !(await askNoPhoto())) return;
 
   err.textContent = '';
@@ -62,7 +75,6 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({ husband, wife, photoUrl, consent: true }),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 410) { closeRsvp(); return; }
     if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
     form.hidden = true;
     document.getElementById('rsvpDoneText').textContent = data.already
@@ -75,8 +87,29 @@ form.addEventListener('submit', async (e) => {
     document.getElementById('rsvpDone').hidden = false;
     document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e2) {
-    err.textContent = /too large|size/i.test(e2.message) ? TOO_BIG : (e2.message || 'Something went wrong. Please try again.');
+    err.textContent = /too large|size/i.test(e2.message) ? TOO_BIG
+      : /client token|blob/i.test(e2.message)
+        ? 'We could not upload your picture right now. Tap "Remove picture" to send your RSVP without it, then send the picture to the person who shared this link or any CFO officer.'
+        : (e2.message || 'Something went wrong. Please try again.');
   } finally {
     btn.disabled = false; btn.textContent = 'Send RSVP';
   }
 });
+
+// live countdown to the RSVP reminder date (hidden once it passes; RSVPs stay open)
+function tick() {
+  const box = document.getElementById('countdown');
+  const diff = DEADLINE - Date.now();
+  if (diff <= 0) { box.classList.add('ended'); lateNote(); return; }
+  let t = Math.floor(diff / 1000);
+  const d = Math.floor(t / 86400); t -= d * 86400;
+  const h = Math.floor(t / 3600); t -= h * 3600;
+  const m = Math.floor(t / 60), sec = t - m * 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  document.getElementById('cd-d').textContent = d;
+  document.getElementById('cd-h').textContent = pad(h);
+  document.getElementById('cd-m').textContent = pad(m);
+  document.getElementById('cd-s').textContent = pad(sec);
+}
+tick();
+setInterval(tick, 1000);

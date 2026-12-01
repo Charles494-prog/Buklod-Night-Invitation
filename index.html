@@ -24,11 +24,21 @@
 
 <main>
   <header>
+    <p class="one" id="weAreOne" aria-label="we are one"><span>we</span><span class="heart"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 16.6 1.5 12.6 1.5 7.4A5.4 5.4 0 0 1 12 4.6a5.4 5.4 0 0 1 10.5 2.8c0 5.2-4.5 9.2-10.5 13.6z"/></svg><b>are</b></span><span>one</span></p>
     <h1>Buklod Night</h1>
     <svg class="rings" viewBox="0 0 150 90" role="img" aria-label="Two interlocking gold rings">
       <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b8903a"/><stop offset=".5" stop-color="#f2dc9a"/><stop offset="1" stop-color="#b8903a"/></linearGradient></defs>
       <circle cx="55" cy="45" r="30"/><circle cx="95" cy="45" r="30"/></svg>
     <p class="when">Friday, December 4, 2026 <span>·</span> 7:00 PM <span>·</span> Garden Mirror</p>
+    <section class="countdown" id="countdown" aria-label="RSVP deadline">
+      <p class="cd-label" id="cd-label">RSVP ends in</p>
+      <div class="cd-clock" role="timer">
+        <div><strong id="cd-d">0</strong><span>days</span></div>
+        <div><strong id="cd-h">00</strong><span>hours</span></div>
+        <div><strong id="cd-m">00</strong><span>minutes</span></div>
+        <div><strong id="cd-s">00</strong><span>seconds</span></div>
+      </div>
+    </section>
   </header>
 
   <section class="card">
@@ -42,16 +52,20 @@
         <input name="wife" autocomplete="off" required maxlength="80" placeholder="e.g. Maria Dela Cruz"></label>
       <label><span>Your wedding picture <i>(required, up to 10 MB)</i></span>
         <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
+      <div class="picked" id="picked" hidden>
+        <img id="pickedImg" alt="Your selected wedding picture">
+        <div>
+          <p class="picked-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>Picture added</p>
+          <p class="picked-name" id="pickedName"></p>
+          <button type="button" class="linkbtn" id="pickedRemove">Remove picture</button>
+        </div>
+      </div>
       <p class="note">If your picture is larger than 10 MB, please send it directly to the person who shared this link with you, or to any CFO officer in charge of the event.</p>
       <label class="consent"><input type="checkbox" name="consent" required>
         <span>I agree to the <a href="terms.html">terms and privacy notice</a>: our names and wedding picture are used only for Buklod Night (attendance and the event presentation).</span></label>
       <p class="err" id="rsvpErr" role="alert"></p>
       <button class="btn" type="submit" id="rsvpBtn">Send RSVP</button>
     </form>
-    <div class="rsvp-closed" id="rsvpClosed" hidden>
-      <h3>RSVP is closed</h3>
-      <p>RSVP closed on Wednesday, December 2, 2026 at 9:00 PM. For concerns, please contact the person who sent you this link or any CFO officer in charge of the event.</p>
-    </div>
     <div class="rsvp-done" id="rsvpDone" hidden>
       <h3>Thank you!</h3>
       <p id="rsvpDoneText">We look forward to celebrating with you.</p>
@@ -68,7 +82,7 @@
 <dialog id="noPhoto" aria-labelledby="noPhotoTitle">
   <h3 id="noPhotoTitle">Please send your wedding picture</h3>
   <p>You have not added your wedding picture. Please send it to the person who sent you this link, or to any CFO officer you know.</p>
-  <p class="agree">If you continue without it, you agree to send your wedding picture before the event.</p>
+  <p class="agree"><b>If you continue without it, you agree to send your picture to ensure your attendance to the event.</b></p>
   <div class="dlg-btns">
     <button type="button" class="btn ghost" id="addPhoto">Add my picture</button>
     <button type="button" class="btn" id="skipPhoto">I agree, continue</button>
