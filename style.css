@@ -105,3 +105,7 @@ dialog.thanks h3{font-size:2.8rem}
 dialog.thanks .ticket{margin:1.2rem auto}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .sent-note{text-align:center;color:var(--gold2);font-size:1.15rem}
+.ticket-qr{justify-self:center;background:#fff;padding:10px;border-radius:6px;line-height:0;margin:.4rem 0}
+.ticket-qr canvas{display:block;width:min(220px,60vw);height:auto;image-rendering:pixelated}
+.ticket .btn{margin-top:.6rem;min-height:44px}
+.ticket-saved{font-size:.95rem;color:var(--soft);min-height:1.2em}

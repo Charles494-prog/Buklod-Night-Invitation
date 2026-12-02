@@ -1,4 +1,5 @@
 import { db, send, readJson } from '../lib/db.js';
+import { qrToken } from '../lib/qr.js';
 
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const hits = new Map(); // best-effort per-instance rate limit (serverless memory is not shared)
@@ -39,12 +40,12 @@ export default async function handler(req, res) {
     if (dup.rows.length) {
       const id = Number(dup.rows[0].id);
       if (photo) await savePhoto(c, id);
-      return send(res, 200, { ok: true, already: true, id, photo: Boolean(photo || dup.rows[0].photo_url) });
+      return send(res, 200, { ok: true, already: true, id, qr: qrToken(id), photo: Boolean(photo || dup.rows[0].photo_url) });
     }
     const ins = await c.execute({ sql: "INSERT INTO rsvps (husband, wife, search, solo, consent_at) VALUES (?, ?, ?, ?, datetime('now'))", args: [husband, wife, search, solo ? 1 : 0] });
     const id = Number(ins.lastInsertRowid);
     if (photo) await savePhoto(c, id);
-    return send(res, 201, { ok: true, id, photo: Boolean(photo) });
+    return send(res, 201, { ok: true, id, qr: qrToken(id), photo: Boolean(photo) });
   } catch (e) {
     console.error(JSON.stringify({ at: 'api/rsvp', error: e.message }));
     return send(res, e.status || 500, { error: e.status && e.status < 500 ? e.message : 'Could not save your RSVP. Please try again.' });

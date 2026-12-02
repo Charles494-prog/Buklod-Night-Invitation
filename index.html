@@ -79,7 +79,7 @@
       <p class="err" id="rsvpErr" role="alert"></p>
       <button class="btn" type="submit" id="rsvpBtn">Yes, I&rsquo;m going</button>
     </form>
-    <div class="sent-note" id="sentNote" hidden><p>Your RSVP has been sent.</p><button type="button" class="linkbtn" id="showTicket">Show my RSVP number again</button></div>
+    <div class="sent-note" id="sentNote" hidden><p>Your RSVP has been sent.</p><button type="button" class="linkbtn" id="showTicket">Show my QR code and RSVP number again</button></div>
   </section>
 
   <footer><img src="cfo-logo.png" alt="Christian Family Organizations logo" width="64" height="52"></footer>
@@ -99,9 +99,12 @@
   <p id="rsvpDoneText">We look forward to celebrating with you.</p>
   <p class="thanks-photo" id="thanksPhoto" hidden>Your wedding picture was received.</p>
   <div class="ticket" id="ticket" hidden>
-    <span class="ticket-label">Your RSVP number</span>
+    <span class="ticket-label">Your check-in QR code and RSVP number</span>
+    <div class="ticket-qr" id="ticketQr" role="img" aria-label="Check-in QR code"></div>
     <strong id="ticketNo"></strong>
-    <span class="ticket-help">Show or tell this number to the staff at the entrance so they can check you in quickly. Take a screenshot to keep it.</span>
+    <span class="ticket-help">Show either one to the staff at the entrance.</span>
+    <button type="button" class="btn ghost" id="saveQr">Save QR as JPEG</button>
+    <span class="ticket-saved" id="saveQrMsg" role="status"></span>
   </div>
   <div class="dlg-btns"><button type="button" class="btn" id="thanksClose">Done</button></div>
 </dialog>

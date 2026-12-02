@@ -1,6 +1,7 @@
 // Local check of /api/rsvp against a throwaway SQLite file (no Turso needed): node scripts/smoke.mjs
 import fs from 'node:fs';
 process.env.TURSO_DATABASE_URL = 'file:smoke-test.db';
+process.env.RSVP_QR_SECRET = 'smoke-secret';
 fs.rmSync('smoke-test.db', { force: true });
 const { default: rsvp } = await import('../api/rsvp.js');
 const { db } = await import('../lib/db.js');
@@ -19,8 +20,10 @@ ok((await call('POST', { husband: 'J', wife: 'Maria' })).status === 400, 'short 
 ok((await call('POST', { husband: 'Juan', wife: 'Maria', photo: { type: 'text/html', data: 'AAAA' } })).status === 400, 'bad picture refused');
 const first = await call('POST', { husband: ' Juan  Dela Cruz ', wife: 'Maria Dela Cruz' });
 ok(first.status === 201 && first.body.id === 1, 'RSVP saved, number returned');
+const { createHmac } = await import('node:crypto');
+ok(first.body.qr === 'BN1.1.' + createHmac('sha256', 'smoke-secret').update('1').digest('base64url').slice(0, 12), 'signed QR token returned');
 const again = await call('POST', { husband: 'juan dela cruz', wife: 'MARIA DELA CRUZ', photo: { type: 'image/jpeg', data: Buffer.alloc(500, 7).toString('base64') } });
-ok(again.status === 200 && again.body.already && again.body.id === 1, 'duplicate recognised, same number');
+ok(again.status === 200 && again.body.already && again.body.id === 1 && again.body.qr === first.body.qr, 'duplicate recognised, same number and QR');
 const pics = (await (await db()).execute('SELECT rsvp_id, length(data) n FROM rsvp_photos')).rows;
 ok(pics.length === 1 && Number(pics[0].n) === 500, 'picture stored in database');
 const rows = (await (await db()).execute('SELECT husband, wife, search, photo_url, consent_at FROM rsvps')).rows;

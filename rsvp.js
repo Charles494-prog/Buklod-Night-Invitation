@@ -1,3 +1,4 @@
+import qrcode from './vendor/qrcode.js';
 // RSVP form: the wedding photo is shrunk in the browser (long side 2000px, JPEG) and sent with the names
 // to /api/rsvp, which keeps it in the database. No separate file storage to set up.
 const MAX = 10 * 1024 * 1024; // largest original file a guest may pick
@@ -110,8 +111,9 @@ form.addEventListener('submit', async (e) => {
       ? `${who}, you are already on our list. We look forward to celebrating with you.`
       : `${who}, your RSVP is received. We look forward to celebrating with you.`;
     if (data.id) {
-      document.getElementById('ticketNo').textContent = '#' + String(data.id).padStart(4, '0');
-      document.getElementById('ticket').hidden = false;
+      const t = { id: data.id, qr: data.qr || String(data.id), who };
+      try { localStorage.setItem(TICKET_KEY, JSON.stringify(t)); } catch { /* private mode: still shown now */ }
+      showTicketData(t);
     }
     document.getElementById('thanksPhoto').hidden = !data.photo;
     document.getElementById('rsvpDone').showModal();
@@ -146,4 +148,98 @@ setInterval(tick, 1000);
 const thanks = document.getElementById('rsvpDone');
 document.getElementById('thanksClose').addEventListener('click', () => thanks.close());
 thanks.addEventListener('close', () => { document.querySelector('.card h2').scrollIntoView({ block: 'start' }); });
-document.getElementById('showTicket').addEventListener('click', () => thanks.showModal());
+document.getElementById('showTicket').addEventListener('click', () => {
+  if (!thanks.dataset.ready) {
+    const t = loadTicket();
+    if (t) { document.getElementById('rsvpDoneText').textContent = `${t.who}, we look forward to celebrating with you.`; showTicketData(t); }
+  }
+  thanks.showModal();
+});
+
+
+// ---- check-in QR code + RSVP number (the QR holds a signed code made by the server) ----
+const TICKET_KEY = 'buklod-rsvp-ticket';
+function loadTicket() {
+  try { const t = JSON.parse(localStorage.getItem(TICKET_KEY) || 'null'); return t && t.id && t.qr ? t : null; } catch { return null; }
+}
+const ticketNo = (id) => '#' + String(id).padStart(4, '0');
+let current = null;
+
+// draw the QR as dark squares on a canvas; scale = pixels per module, quiet zone of 4 modules
+function qrCanvas(text, scale) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), size = (n + 8) * scale;
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + 4) * scale, (r + 4) * scale, scale, scale);
+  return cv;
+}
+
+function showTicketData(t) {
+  current = t;
+  const box = document.getElementById('ticketQr');
+  box.replaceChildren(qrCanvas(t.qr, 8));
+  box.setAttribute('aria-label', `Check-in QR code for RSVP number ${ticketNo(t.id)}`);
+  document.getElementById('ticketNo').textContent = ticketNo(t.id);
+  document.getElementById('saveQrMsg').textContent = '';
+  document.getElementById('ticket').hidden = false;
+  thanks.dataset.ready = '1';
+}
+
+// a keepsake JPEG: title, names, QR, number
+function ticketJpeg(t) {
+  const W = 1080, H = 1500, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#14101c'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#d8b25a'; g.lineWidth = 4; g.strokeRect(40, 40, W - 80, H - 80);
+  g.lineWidth = 1.5; g.strokeRect(58, 58, W - 116, H - 116);
+  g.textAlign = 'center'; g.fillStyle = '#f2d68c';
+  g.font = '600 96px "Cormorant Garamond", Georgia, serif'; g.fillText('Buklod Night', W / 2, 200);
+  g.fillStyle = '#e9e1d2'; g.font = '36px "Cormorant Garamond", Georgia, serif';
+  g.fillText('Friday, December 4, 2026 · 7:00 PM · Garden Mirror', W / 2, 260);
+  g.font = 'italic 46px "Cormorant Garamond", Georgia, serif';
+  // shrink long names to fit
+  let fs = 46; while (fs > 26 && g.measureText(t.who).width > W - 180) { fs -= 2; g.font = `italic ${fs}px "Cormorant Garamond", Georgia, serif`; }
+  g.fillText(t.who, W / 2, 350);
+  const qr = qrCanvas(t.qr, 1), px = Math.floor(640 / qr.width) * qr.width || 640, x = (W - px) / 2;
+  g.fillStyle = '#fff'; g.fillRect(x - 20, 410, px + 40, px + 40);
+  g.imageSmoothingEnabled = false; g.drawImage(qr, x, 430, px, px);
+  const y = 430 + px + 20;
+  g.fillStyle = '#c9bfae'; g.font = '30px "Cormorant Garamond", Georgia, serif'; g.fillText('YOUR RSVP NUMBER', W / 2, y + 70);
+  g.fillStyle = '#f2d68c'; g.font = '600 120px "Cormorant Garamond", Georgia, serif'; g.fillText(ticketNo(t.id), W / 2, y + 190);
+  g.fillStyle = '#e9e1d2'; g.font = 'italic 34px "Cormorant Garamond", Georgia, serif'; g.fillText('Show either one to the staff at the entrance.', W / 2, Math.min(H - 90, y + 260));
+  return new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.92));
+}
+
+document.getElementById('saveQr').addEventListener('click', async () => {
+  const msg = document.getElementById('saveQrMsg'), b = document.getElementById('saveQr');
+  if (!current) return;
+  b.disabled = true; msg.textContent = 'Preparing image…';
+  try {
+    const blob = await ticketJpeg(current);
+    if (!blob) throw new Error('no image');
+    const name = `buklod-night-rsvp-${String(current.id).padStart(4, '0')}.jpg`;
+    const file = new File([blob], name, { type: 'image/jpeg' });
+    const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (iOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // iPhone: the share sheet has "Save Image" to put it in Photos
+      try { await navigator.share({ files: [file], title: 'Buklod Night RSVP' }); msg.textContent = 'Choose "Save Image" to keep it in Photos.'; return; } catch (e) { if (e.name === 'AbortError') { msg.textContent = ''; return; } }
+    }
+    const url = URL.createObjectURL(blob);
+    if (iOS) {
+      // fallback: open the picture; press and hold it, then "Save to Photos"
+      window.open(url, '_blank') || (location.href = url);
+      msg.textContent = 'Press and hold the picture, then tap "Save to Photos".';
+    } else {
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      msg.textContent = 'Saved to your downloads.';
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    msg.textContent = 'Could not make the image. Please take a screenshot instead.';
+  } finally { b.disabled = false; }
+});
+
+// a guest who RSVP'd earlier on this phone can open their QR and number again
+const saved = loadTicket();
+if (saved) document.getElementById('sentNote').hidden = false;
