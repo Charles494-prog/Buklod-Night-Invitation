@@ -240,6 +240,7 @@ document.getElementById('saveQr').addEventListener('click', async () => {
   } finally { b.disabled = false; }
 });
 
+
 // a guest who RSVP'd earlier on this phone can open their QR and number again
 const saved = loadTicket();
 if (saved) document.getElementById('sentNote').hidden = false;
