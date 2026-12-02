@@ -77,7 +77,8 @@ function showSolo() {
   form.husband.required = form.wife.required = !solo.checked;
   form.solo_name.required = solo.checked;
 }
-solo.addEventListener('change', showSolo);
+document.querySelectorAll('input[name=who]').forEach((r) => r.addEventListener('change', () => { solo.checked = form.who.value === 'solo'; err.textContent = ''; showSolo(); }));
+form.addEventListener('change', (e) => { if (e.target.name === 'consent' && e.target.checked) err.textContent = ''; });
 showSolo();
 
 form.addEventListener('submit', async (e) => {

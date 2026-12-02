@@ -44,8 +44,14 @@
     <form id="rsvp" class="rsvp" novalidate>
       <p class="lead">Kindly let us know you are coming.</p>
       <p class="deadline">Registration is open until <b>Wednesday, December 2, 2026 at 12:00 midnight</b></p>
-      <label class="consent solo-opt"><input type="checkbox" name="solo" id="solo">
-        <span>I am attending alone: my spouse has passed away, is not a member of the INC, or is not in this lokal.</span></label>
+      <fieldset class="who">
+        <legend>Who is coming?</legend>
+        <div class="who-opts">
+          <label class="who-opt"><input type="radio" name="who" value="pair" checked><span><b>Husband &amp; wife</b><small>We are coming together</small></span></label>
+          <label class="who-opt"><input type="radio" name="who" value="solo"><span><b>Just me</b><small>My spouse has passed away, is not INC, or is not in this lokal</small></span></label>
+        </div>
+        <input type="checkbox" id="solo" name="solo" hidden>
+      </fieldset>
       <label class="solo-only" hidden><span>Your name</span>
         <input name="solo_name" autocomplete="off" maxlength="80" placeholder="e.g. Juan Dela Cruz"></label>
       <label class="pair-only"><span>Husband&rsquo;s name <i>(Mr.)</i></span>
