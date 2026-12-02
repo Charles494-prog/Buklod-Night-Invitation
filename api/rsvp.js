@@ -14,11 +14,14 @@ export default async function handler(req, res) {
     hits.set(ip, [...recent, now]);
 
     const body = await readJson(req);
-    const husband = name(body.husband), wife = name(body.wife);
-    if (husband.length < 2 || husband.length > 80 || wife.length < 2 || wife.length > 80) return send(res, 400, { error: 'Please enter both names (2 to 80 characters).' });
+    // solo: attending alone (spouse passed away, not INC, or not in this lokal) – one name, no picture
+    const solo = body.solo === true;
+    const husband = name(body.husband), wife = solo ? '' : name(body.wife);
+    if (solo && (husband.length < 2 || husband.length > 80)) return send(res, 400, { error: 'Please enter your name (2 to 80 characters).' });
+    if (!solo && (husband.length < 2 || husband.length > 80 || wife.length < 2 || wife.length > 80)) return send(res, 400, { error: 'Please enter both names (2 to 80 characters).' });
     if (body.consent !== true) return send(res, 400, { error: 'Please agree to the terms and privacy notice.' });
     let photo = null;
-    if (body.photo != null) {
+    if (body.photo != null && !solo) {
       const p = body.photo;
       if (!p || !MIMES.includes(p.type) || typeof p.data !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(p.data)) return send(res, 400, { error: 'Invalid picture.' });
       const buf = Buffer.from(p.data, 'base64');
@@ -30,7 +33,7 @@ export default async function handler(req, res) {
       { sql: "UPDATE rsvps SET photo_url = 'db' WHERE id = ?", args: [id] },
     ], 'write');
 
-    const search = `${husband} ${wife}`.toLowerCase();
+    const search = (solo ? `${husband} (solo)` : `${husband} ${wife}`).toLowerCase();
     const c = await db();
     const dup = await c.execute({ sql: 'SELECT id, photo_url FROM rsvps WHERE search = ? LIMIT 1', args: [search] });
     if (dup.rows.length) {
@@ -38,7 +41,7 @@ export default async function handler(req, res) {
       if (photo) await savePhoto(c, id);
       return send(res, 200, { ok: true, already: true, id, photo: Boolean(photo || dup.rows[0].photo_url) });
     }
-    const ins = await c.execute({ sql: "INSERT INTO rsvps (husband, wife, search, consent_at) VALUES (?, ?, ?, datetime('now'))", args: [husband, wife, search] });
+    const ins = await c.execute({ sql: "INSERT INTO rsvps (husband, wife, search, solo, consent_at) VALUES (?, ?, ?, ?, datetime('now'))", args: [husband, wife, search, solo ? 1 : 0] });
     const id = Number(ins.lastInsertRowid);
     if (photo) await savePhoto(c, id);
     return send(res, 201, { ok: true, id, photo: Boolean(photo) });

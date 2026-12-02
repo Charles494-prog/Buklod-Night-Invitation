@@ -21,13 +21,13 @@ async function shrink(file) {
   throw new Error('PHOTO_FORMAT');
 }
 const toB64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
-const DEADLINE = Date.parse('2026-12-02T21:00:00+08:00'); // Wednesday 9:00 PM, Manila: a reminder only, RSVPs stay open
+const DEADLINE = Date.parse('2026-12-03T00:00:00+08:00'); // Wednesday 12:00 midnight, Manila: a reminder only, RSVPs stay open
 
 // after the reminder date the note changes, but guests can still register
 function lateNote() {
   if (Date.now() <= DEADLINE) return;
   const d = document.querySelector('.deadline');
-  if (d) d.innerHTML = 'Registration / reservation ended on <b>Wednesday, December 2, 2026 at 9:00 PM</b>, but you may still register.';
+  if (d) d.innerHTML = 'Registration / reservation ended on <b>Wednesday, December 2, 2026 at 12:00 midnight</b>, but you may still register.';
 }
 
 // guests without a picture are reminded to send it, and may continue
@@ -68,15 +68,28 @@ function showPicked() {
 form.photo.addEventListener('change', showPicked);
 document.getElementById('pickedRemove').addEventListener('click', () => { form.photo.value = ''; showPicked(); });
 
+// attending alone (spouse passed away, not INC, or not in this lokal): only one name, no wedding picture
+const solo = document.getElementById('solo');
+function showSolo() {
+  document.querySelectorAll('.pair-only').forEach((el) => { el.hidden = solo.checked; });
+  document.querySelectorAll('.solo-only').forEach((el) => { el.hidden = !solo.checked; });
+  form.husband.required = form.wife.required = !solo.checked;
+  form.solo_name.required = solo.checked;
+}
+solo.addEventListener('change', showSolo);
+showSolo();
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const husband = clean(form.husband.value), wife = clean(form.wife.value);
-  const file = form.photo.files[0];
-  if (husband.length < 2 || wife.length < 2) { err.textContent = 'Please enter both names.'; return; }
+  const isSolo = solo.checked;
+  const husband = isSolo ? clean(form.solo_name.value) : clean(form.husband.value), wife = isSolo ? '' : clean(form.wife.value);
+  const file = isSolo ? null : form.photo.files[0];
+  if (isSolo && husband.length < 2) { err.textContent = 'Please enter your name.'; return; }
+  if (!isSolo && (husband.length < 2 || wife.length < 2)) { err.textContent = 'Please enter both names.'; return; }
   if (!form.consent.checked) { err.textContent = 'Please agree to the terms and privacy notice.'; return; }
   if (file && file.size > MAX) { err.textContent = TOO_BIG; return; }
   if (file && file.type && !TYPES.includes(file.type)) { err.textContent = 'Please choose a photo (JPG, PNG, WEBP or HEIC).'; return; }
-  if (!file && !(await askNoPhoto())) return;
+  if (!isSolo && !file && !(await askNoPhoto())) return;
 
   err.textContent = '';
   btn.disabled = true;
@@ -86,15 +99,16 @@ form.addEventListener('submit', async (e) => {
     btn.textContent = photo ? 'Sending picture…' : 'Sending…';
     const res = await fetch('/api/rsvp', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ husband, wife, photo, consent: true }),
+      body: JSON.stringify({ husband, wife, photo, solo: isSolo, consent: true }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
     form.hidden = true;
     document.getElementById('sentNote').hidden = false;
+    const who = isSolo ? husband : `Mr. ${husband} & Mrs. ${wife}`;
     document.getElementById('rsvpDoneText').textContent = data.already
-      ? `Mr. ${husband} & Mrs. ${wife}, you are already on our list. We look forward to celebrating with you.`
-      : `Mr. ${husband} & Mrs. ${wife}, your RSVP is received. We look forward to celebrating with you.`;
+      ? `${who}, you are already on our list. We look forward to celebrating with you.`
+      : `${who}, your RSVP is received. We look forward to celebrating with you.`;
     if (data.id) {
       document.getElementById('ticketNo').textContent = '#' + String(data.id).padStart(4, '0');
       document.getElementById('ticket').hidden = false;

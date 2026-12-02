@@ -43,12 +43,16 @@
     <h2>RSVP</h2>
     <form id="rsvp" class="rsvp" novalidate>
       <p class="lead">Kindly let us know you are coming.</p>
-      <p class="deadline">Registration is open until <b>Wednesday, December 2, 2026 at 9:00 PM</b></p>
-      <label><span>Husband&rsquo;s name <i>(Mr.)</i></span>
+      <p class="deadline">Registration is open until <b>Wednesday, December 2, 2026 at 12:00 midnight</b></p>
+      <label class="consent solo-opt"><input type="checkbox" name="solo" id="solo">
+        <span>I am attending alone: my spouse has passed away, is not a member of the INC, or is not in this lokal.</span></label>
+      <label class="solo-only" hidden><span>Your name</span>
+        <input name="solo_name" autocomplete="off" maxlength="80" placeholder="e.g. Juan Dela Cruz"></label>
+      <label class="pair-only"><span>Husband&rsquo;s name <i>(Mr.)</i></span>
         <input name="husband" autocomplete="off" required maxlength="80" placeholder="e.g. Juan Dela Cruz"></label>
-      <label><span>Wife&rsquo;s name <i>(Mrs.)</i></span>
+      <label class="pair-only"><span>Wife&rsquo;s name <i>(Mrs.)</i></span>
         <input name="wife" autocomplete="off" required maxlength="80" placeholder="e.g. Maria Dela Cruz"></label>
-      <div class="photo-field">
+      <div class="photo-field pair-only">
         <span class="flabel">Your wedding picture <i>(required, up to 10 MB)</i></span>
         <label class="drop" id="drop">
           <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
@@ -69,7 +73,7 @@
         </label>
         <button type="button" class="linkbtn" id="pickedRemove" hidden>Remove picture</button>
       </div>
-      <p class="note">If your picture is larger than 10 MB, please send it directly to the person who shared this link with you, or to any CFO officer in charge of the event.</p>
+      <p class="note pair-only">If your picture is larger than 10 MB, please send it directly to the person who shared this link with you, or to any CFO officer in charge of the event.</p>
       <label class="consent"><input type="checkbox" name="consent" required>
         <span>I agree to the <a href="terms.html">terms and privacy notice</a>: our names and wedding picture are used only for Buklod Night (attendance and the event presentation).</span></label>
       <p class="err" id="rsvpErr" role="alert"></p>
