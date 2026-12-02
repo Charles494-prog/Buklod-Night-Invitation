@@ -115,10 +115,12 @@ dialog.thanks .ticket{margin:1.2rem auto}
 .who legend{font-size:1.15rem;margin-bottom:.6rem;color:var(--gold)}
 .who-opts{display:grid;gap:.7rem;grid-template-columns:1fr 1fr}
 @media (max-width:30rem){.who-opts{grid-template-columns:1fr}}
-.who-opt{position:relative;display:block;cursor:pointer}
+.who-opt{position:relative;display:flex;cursor:pointer}
 .who-opt input{position:absolute;opacity:0;width:1px;height:1px}
-.who-opt span{display:flex;flex-direction:column;gap:.25rem;min-height:5.2rem;padding:1rem;border:2px solid var(--line);border-radius:6px;text-align:center;justify-content:center;transition:border-color .15s,background .15s}
+.who-opt span{flex:1;align-items:center;display:flex;flex-direction:column;gap:.25rem;min-height:5.2rem;padding:1rem;border:2px solid var(--line);border-radius:6px;text-align:center;justify-content:center;transition:border-color .15s,background .15s}
 .who-opt b{font-size:1.2rem}
 .who-opt small{font-size:.9rem;opacity:.8;line-height:1.35}
 .who-opt input:checked+span{border-color:var(--gold);background:rgba(216,178,90,.14);box-shadow:inset 0 0 0 1px var(--gold)}
 .who-opt input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.who-ico{width:3rem;height:2.4rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;color:var(--gold);margin-bottom:.15rem}
+.who-opt input:not(:checked)+span .who-ico{opacity:.7}
