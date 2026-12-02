@@ -109,14 +109,16 @@ form.addEventListener('submit', async (e) => {
     document.getElementById('sentNote').hidden = false;
     const who = isSolo ? husband : `Mr. ${husband} & Mrs. ${wife}`;
     document.getElementById('rsvpDoneText').textContent = data.already
-      ? `${who}, you are already on our list. We look forward to celebrating with you.`
+      ? `${who}, you are already on our list. Please use the check-in ticket you saved when you first registered (or tell the staff your names at the entrance). We look forward to celebrating with you.`
       : `${who}, your RSVP is received. We look forward to celebrating with you.`;
     if (data.id) {
       const t = { id: data.id, qr: data.qr || String(data.id), who };
-      try { localStorage.setItem(TICKET_KEY, JSON.stringify(t)); } catch { /* private mode: still shown now */ }
+      lastTicket = t;
       showTicketData(t);
     }
     document.getElementById('thanksPhoto').hidden = !data.photo;
+    // already registered: the server does not hand the ticket out again (names alone are not proof)
+    if (data.already) { document.getElementById('ticket').hidden = true; current = null; thanks.dataset.ready = '1'; }
     document.getElementById('rsvpDone').showModal();
   } catch (e2) {
     err.textContent = /too large|size/i.test(e2.message) ? TOO_BIG
@@ -160,9 +162,10 @@ document.getElementById('showTicket').addEventListener('click', () => {
 
 // ---- check-in QR code + RSVP number (the QR holds a signed code made by the server) ----
 const TICKET_KEY = 'buklod-rsvp-ticket';
-function loadTicket() {
-  try { const t = JSON.parse(localStorage.getItem(TICKET_KEY) || 'null'); return t && t.id && t.qr ? t : null; } catch { return null; }
-}
+// kept in memory only: reloading the page starts a fresh form and remembers nothing
+let lastTicket = null;
+try { localStorage.removeItem(TICKET_KEY); } catch { /* ignore */ } // forget tickets saved by older versions
+function loadTicket() { return lastTicket; }
 const ticketNo = (id) => '#' + String(id).padStart(4, '0');
 let current = null;
 
@@ -242,6 +245,4 @@ document.getElementById('saveQr').addEventListener('click', async () => {
 });
 
 
-// a guest who RSVP'd earlier on this phone can open their QR and number again
-const saved = loadTicket();
-if (saved) document.getElementById('sentNote').hidden = false;
+
